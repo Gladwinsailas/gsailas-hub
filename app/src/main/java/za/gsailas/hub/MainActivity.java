@@ -1,0 +1,3 @@
+package za.gsailas.hub;
+import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.graphics.Color;
+public class MainActivity extends Activity { public void onCreate(Bundle b){ super.onCreate(b); getWindow().setStatusBarColor(Color.rgb(16,27,45)); getWindow().setNavigationBarColor(Color.rgb(16,27,45)); WebView w=new WebView(this); w.setBackgroundColor(Color.rgb(16,27,45)); w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true); w.getSettings().setAllowContentAccess(false); setContentView(w); w.loadUrl("file:///android_asset/index.html"); } }
