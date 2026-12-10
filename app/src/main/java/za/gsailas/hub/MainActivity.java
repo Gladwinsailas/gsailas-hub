@@ -1,3 +1,8 @@
 package za.gsailas.hub;
-import android.app.Activity; import android.os.Bundle; import android.webkit.WebView; import android.graphics.Color;
-public class MainActivity extends Activity { public void onCreate(Bundle b){ super.onCreate(b); getWindow().setStatusBarColor(Color.rgb(16,27,45)); getWindow().setNavigationBarColor(Color.rgb(16,27,45)); WebView w=new WebView(this); w.setBackgroundColor(Color.rgb(16,27,45)); w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true); w.getSettings().setAllowContentAccess(false); setContentView(w); w.loadUrl("file:///android_asset/index.html"); } }
+import android.app.Activity; import android.os.Bundle; import android.webkit.*; import android.graphics.Color; import android.content.Intent; import android.net.Uri;
+public class MainActivity extends Activity {
+ private ValueCallback<Uri[]> pending;
+ public void onCreate(Bundle b){ super.onCreate(b); getWindow().setStatusBarColor(Color.rgb(16,27,45)); getWindow().setNavigationBarColor(Color.rgb(16,27,45)); WebView w=new WebView(this); w.setBackgroundColor(Color.rgb(16,27,45)); w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true); w.getSettings().setAllowContentAccess(true); w.getSettings().setAllowFileAccessFromFileURLs(false); w.getSettings().setAllowUniversalAccessFromFileURLs(false); w.setWebChromeClient(new WebChromeClient(){ @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> cb,FileChooserParams params){if(pending!=null)pending.onReceiveValue(null);pending=cb;try{startActivityForResult(params.createIntent(),41);}catch(Exception e){pending.onReceiveValue(null);pending=null;}return true;}}); setContentView(w); w.loadUrl("file:///android_asset/index.html"); }
+ @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==41&&pending!=null){pending.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));pending=null;}}
+ @Override protected void onDestroy(){if(pending!=null){pending.onReceiveValue(null);pending=null;}super.onDestroy();}
+}
